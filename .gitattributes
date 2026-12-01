@@ -1,0 +1,3 @@
+# Third-party assets bundled in the Go dashboard.
+/internal/web/static/htmx.min.js linguist-vendored
+/internal/web/static/sse.js linguist-vendored

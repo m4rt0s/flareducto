@@ -1,0 +1,52 @@
+services:
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: flareducto-socket-proxy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      # Everything else defaults to 0 (blocked). flareducto only ever calls
+      # GET /containers/json and GET /events, so this is the entire surface
+      # it needs.
+      - CONTAINERS=1
+      - EVENTS=1
+      - POST=0
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /run
+      - /tmp
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "2375"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  flareducto:
+    # Prebuilt image published by .github/workflows/docker-build.yml.
+    # Swap for `build: .` if you'd rather build locally.
+    image: ghcr.io/m4rt0s/flareducto:latest
+    container_name: flareducto
+    depends_on:
+      - docker-socket-proxy
+    environment:
+      # Flareducto reads DOCKER_HOST automatically -- no socket mount needed,
+      # so flareducto never touches the real /var/run/docker.sock.
+      - DOCKER_HOST=tcp://docker-socket-proxy:2375
+      - WEB_UI_PORT=9091
+    ports:
+      # Dashboard: managed routes, seen containers, recent logs. LAN-only --
+      # not meant to go through the tunnel it manages.
+      - "9091:9091"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/flareducto", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

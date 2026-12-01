@@ -1,0 +1,159 @@
+{{define "page"}}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false}'>
+<title>Flareducto</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/app.css">
+<script defer src="/static/htmx.min.js"></script>
+<script defer src="/static/sse.js"></script>
+<script defer src="/static/app.js"></script>
+</head>
+<body hx-ext="sse" sse-connect="/events">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 20V11a8 8 0 0 1 16 0v9"/><path d="M8.5 20v-8.5a3.5 3.5 0 0 1 7 0V20"/><path d="M3 20h18"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h5.5"/></symbol>
+<symbol id="i-unlink" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-.8.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l.8-.8"/><path d="M4 4l16 16"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.400 5.600 12 3z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.500c0 4.600-3.100 8.200-7.500 9.500-4.400-1.300-7.500-4.900-7.500-9.500V6z"/><path d="M9 12l2.200 2.200L15.500 10"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.300a2.600 2.600 0 0 1 5 .9c0 1.700-2.500 2.300-2.500 3.800"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.700-6"/><path d="M20 4v5h-5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M5 15V6.500A2.500 2.500 0 0 1 7.500 4H15"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.500h6V7"/><path d="M6.500 7l.8 12.200a1.500 1.500 0 0 0 1.500 1.300h6.400a1.500 1.500 0 0 0 1.500-1.300L17.500 7"/><path d="M10 11v5M14 11v5"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+</defs></svg>
+<div class="workspace">
+<aside class="sidebar">
+<a class="brand" href="#gestionadas" aria-label="Flareducto"><svg class="i" aria-hidden="true"><use href="#i-logo"/></svg>Flareducto</a>
+<nav aria-label="Vistas" class="tabs">
+<a href="#gestionadas" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg>Gestionadas</a>
+<a href="#no-gestionadas"><svg class="i" aria-hidden="true"><use href="#i-unlink"/></svg>No gestionadas</a>
+<a href="#dns"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Registros DNS</a>
+<a href="#access"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Políticas Access</a>
+<a href="#logs"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Logs</a>
+<a href="#ayuda"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>Ayuda</a>
+</nav>
+</aside>
+<main class="shell" id="workspace-main">
+<header class="mast">
+<div class="account">{{.Status.AccountName}}{{if .Status.AuthMode}}<small>{{if eq .Status.AuthMode "token"}}Token de API{{else}}Clave global{{end}}</small>{{end}}</div>
+<div class="tools"><span id="connection" class="status" role="status">Conectando</span><button id="refresh" type="button" class="button"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Actualizar</button></div>
+</header>
+<div class="content">
+<section class="overview" aria-labelledby="tunnel-title">
+<h1 id="tunnel-title">{{if .Status.TunnelName}}{{.Status.TunnelName}}{{else}}Flareducto{{end}}</h1>
+<p class="lede">Zona <code>{{.Status.ZoneName}}</code> · Cloudflare Tunnel</p>
+<div class="summary">
+<div class="metrics" hx-get="/partials/summary" hx-trigger="sse:routes" hx-swap="innerHTML">{{template "summary" .}}</div>
+<div><strong id="unmanaged-count">—</strong><span>Sin gestionar</span></div>
+</div>
+</section>
+<form id="route-filters" class="table-filters" role="search" aria-label="Filtrar rutas" hidden>
+<label><span class="lbl">Buscar ruta</span><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="route-query" type="search" placeholder="Buscar dominio o servicio"></label>
+<label id="route-state-label"><span class="lbl">Estado</span><select id="route-state"><option value="">Todos</option><option value="active">Activas</option><option value="pending">Pendientes de borrado</option></select></label>
+</form>
+<section data-panel="gestionadas" class="panel" aria-labelledby="gestionadas-title">
+<div class="section-head"><h2 id="gestionadas-title">Rutas gestionadas</h2></div>
+<div class="table-wrap" hx-get="/partials/routes" hx-trigger="sse:routes" hx-swap="innerHTML">{{template "routes" .}}</div>
+</section>
+<div hidden id="protection" hx-get="/partials/protection" hx-trigger="load" hx-swap="innerHTML"></div>
+<div id="unmanaged-live" data-live="no-gestionadas" hidden hx-get="/partials/unmanaged" hx-trigger="load, sse:routes" hx-swap="innerHTML"><p class="feedback" role="status">Cargando rutas…</p></div>
+<div id="dns-live" data-live="dns" hidden><p class="feedback" role="status">Cargando DNS…</p></div>
+<div id="access-live" data-live="access" hidden><p class="feedback" role="status">Cargando Access…</p></div>
+<section data-panel="logs" class="panel" hidden aria-labelledby="logs-title">
+<div class="section-head"><h2 id="logs-title">Logs</h2></div>
+<div class="log-list" hx-get="/partials/logs" hx-trigger="sse:logs" hx-swap="innerHTML">{{template "logs" .}}</div>
+</section>
+<section data-panel="ayuda" class="panel" hidden aria-labelledby="ayuda-title">
+<div class="section-head"><h2 id="ayuda-title">Etiquetas de Docker</h2></div>
+<table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Etiqueta</th><th scope="col" role="columnheader">Uso</th></tr></thead><tbody role="rowgroup">
+<tr role="row"><td role="cell" data-label="Etiqueta"><code>flareducto.enable=true</code></td><td role="cell" data-label="Uso">Activa la gestión del contenedor.</td></tr>
+<tr role="row"><td role="cell" data-label="Etiqueta"><code>flareducto.host</code></td><td role="cell" data-label="Uso">Por defecto, el nombre del contenedor seguido de {{.Status.ZoneName}}.</td></tr>
+<tr role="row"><td role="cell" data-label="Etiqueta"><code>flareducto.protocol</code></td><td role="cell" data-label="Uso">Protocolo del origen. Por defecto, HTTP.</td></tr>
+<tr role="row"><td role="cell" data-label="Etiqueta"><code>flareducto.port</code></td><td role="cell" data-label="Uso">Puerto interno. Por defecto, el menor puerto TCP publicado, o 80 si no se publica ninguno.</td></tr>
+<tr role="row"><td role="cell" data-label="Etiqueta"><code>flareducto.path</code></td><td role="cell" data-label="Uso">Ruta opcional del origen.</td></tr>
+<tr role="row"><td role="cell" data-label="Etiqueta"><code>flareducto.access</code></td><td role="cell" data-label="Uso">Nombre de una política reutilizable de Cloudflare Access.</td></tr>
+<tr role="row"><td role="cell" data-label="Etiqueta"><code>flareducto.origin.*</code></td><td role="cell" data-label="Uso">Ajustes del origen, como <code>noTLSVerify</code>, <code>http2Origin</code> y <code>connectTimeout</code>.</td></tr>
+</tbody></table>
+</section>
+</div></main></div>
+<dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+<h2 id="delete-title">¿Borrar la ruta?</h2>
+<p id="delete-description">Se eliminará la regla de ingress de <strong id="delete-host"></strong>, el primer registro CNAME con ese nombre exacto y la aplicación de Access registrada para la ruta, si existe.</p>
+<p id="delete-error" role="alert" hidden>No se pudo borrar la ruta.</p>
+<form method="dialog" class="tools"><button class="button" autofocus>Cancelar</button><button type="button" class="button danger" id="confirm-delete">Borrar ruta</button></form>
+</dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+</body></html>{{end}}
+
+{{define "startup-message"}}{{if eq .Startup "docker"}}No se pudo leer Docker. Reintentando…{{else if eq .Startup "cloudflare"}}No se pudieron sincronizar todas las rutas con Cloudflare. Reintentando…{{else if eq .Startup "storage"}}No se pudo leer o guardar el estado local. Reintentando…{{else}}Sincronizando rutas con Docker y Cloudflare…{{end}}{{end}}
+
+{{define "summary"}}
+<p id="startup-status" data-startup="{{.Startup}}" role="status"{{if eq .Startup "ready"}} hidden{{end}}>{{if ne .Startup "ready"}}{{template "startup-message" .}}{{end}}</p>
+<div><strong>{{if eq .Startup "ready"}}{{.Active}}{{else}}—{{end}}</strong><span>Rutas activas</span></div>
+<div><strong class="{{if .Pending}}pending-count{{end}}">{{if eq .Startup "ready"}}{{.Pending}}{{else}}—{{end}}</strong><span>Pendientes de borrado</span></div>
+<div><strong>{{if eq .Startup "ready"}}{{.Protected}}{{else}}—{{end}}</strong><span>Con Access registrado</span></div>
+{{end}}
+
+{{define "routes"}}
+<table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Hostname</th><th scope="col" role="columnheader">Servicio</th><th scope="col" role="columnheader">Estado</th><th scope="col" role="columnheader">Access</th><th scope="col" role="columnheader">Acción</th></tr></thead><tbody role="rowgroup">
+{{range .Tunnels}}<tr role="row" data-route-state="{{if .StaleSince}}pending{{else}}active{{end}}">
+<td role="cell" data-label="Hostname">{{$h := .Hostname}}{{with hostparts $h}}<a class="hostname" href="https://{{$h}}" target="_blank" rel="noopener">{{index . 0}}<span class="zone">{{index . 1}}</span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a>{{end}}</td>
+<td role="cell" data-label="Servicio"><span class="service"><code>{{.Service}}</code><button type="button" class="icon-btn copy" data-copy="{{.Service}}" aria-label="Copiar servicio"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td>
+<td role="cell" data-label="Estado">{{if .StaleSince}}<span class="status pending">Pendiente</span> <small data-since="{{.StaleSince}}" data-grace="{{$.Grace}}"></small>{{else}}<span class="status online">Activa</span>{{end}}</td>
+<td role="cell" data-label="Access" data-protection="{{.Hostname}}">{{if .AccessAppID}}Registrado{{else}}—{{end}}</td>
+<td role="cell" data-label="Acción"><button type="button" class="icon-btn remove" data-delete="{{.Hostname}}" aria-label="Borrar ruta {{.Hostname}}" title="Borrar ruta"{{if ne $.Startup "ready"}} disabled{{end}}><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button></td>
+</tr>{{else}}<tr role="row"><td role="cell" class="empty" colspan="5">{{if eq .Startup "ready"}}No hay rutas gestionadas.{{else}}{{template "startup-message" .}}{{end}}</td></tr>{{end}}
+<tr role="row" data-filter-empty hidden><td role="cell" class="empty" colspan="5">Ninguna ruta coincide con el filtro.</td></tr>
+</tbody></table>
+{{end}}
+
+{{define "live"}}{{template "protection" .}}{{template "unmanaged" .}}{{template "dns" .}}{{template "access" .}}{{end}}
+
+{{define "protection"}}
+{{range $hostname,$protection := .Live.Protection}}<span data-hostname="{{$hostname}}">{{$protection.AppName}}{{range $protection.Policies}} · {{.}}{{end}}</span>{{end}}
+{{end}}
+
+{{define "unmanaged"}}
+<div hidden data-unmanaged-count="{{if eq .Startup "ready"}}{{.UnmanagedCount}}{{else}}—{{end}}"></div>
+<section data-panel="no-gestionadas" class="panel" hidden aria-labelledby="unmanaged-title">
+<div class="section-head"><h2 id="unmanaged-title">Rutas no gestionadas</h2><span>Todos los túneles de la cuenta</span></div>
+{{if ne .Startup "ready"}}<p class="feedback">{{template "startup-message" .}}</p>{{else}}
+{{range .Groups}}<div class="tunnel">
+<div class="tunnel-head"><h3>{{.Name}}</h3>
+<span class="status {{if eq .Status "healthy"}}online{{else if eq .Status "degraded"}}pending{{else if eq .Status "down"}}down{{end}}">{{if eq .Status "healthy"}}Conectado{{else if eq .Status "degraded"}}Degradado{{else if eq .Status "down"}}Caído{{else}}Inactivo{{end}}</span>
+{{if .Current}}<span class="tag">Gestionado por Flareducto</span>{{end}}</div>
+{{if .Err}}<p class="feedback">{{.Err}}</p>
+{{else if eq .ConfigSrc "local"}}<p class="feedback">Se configura en local con cloudflared. Cloudflare no expone sus rutas.</p>
+{{else}}{{$current := .Current}}<div class="table-wrap"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Hostname</th><th scope="col" role="columnheader">Servicio</th><th scope="col" role="columnheader">Access</th><th scope="col" role="columnheader">{{if $current}}Acción{{end}}</th></tr></thead><tbody role="rowgroup">
+{{range .Rules}}<tr role="row" data-route-state="unmanaged"><td role="cell" data-label="Hostname">{{$h := .Hostname}}{{with hostparts $h}}<a class="hostname" href="https://{{$h}}" target="_blank" rel="noopener">{{index . 0}}<span class="zone">{{index . 1}}</span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a>{{end}}</td><td role="cell" data-label="Servicio"><span class="service"><code>{{.Service}}</code><button type="button" class="icon-btn copy" data-copy="{{.Service}}" aria-label="Copiar servicio"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td><td role="cell" data-label="Access" data-protection="{{.Hostname}}">—</td><td role="cell" data-label="Acción">{{if $current}}<button type="button" class="icon-btn remove" data-delete="{{.Hostname}}" aria-label="Borrar ruta {{.Hostname}}" title="Borrar ruta"{{if ne $.Startup "ready"}} disabled{{end}}><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button>{{end}}</td></tr>
+{{else}}<tr role="row"><td role="cell" class="empty" colspan="4">No hay rutas sin gestionar en este túnel.</td></tr>{{end}}
+</tbody></table></div>{{end}}</div>
+{{else}}<p class="feedback">No se encontraron túneles.</p>{{end}}
+<p class="empty" data-filter-empty hidden>Ninguna ruta coincide con el filtro.</p>{{end}}</section>
+{{end}}
+
+{{define "dns"}}
+<section data-panel="dns" class="panel" hidden aria-labelledby="dns-title">
+<div class="section-head"><h2 id="dns-title">Registros DNS</h2><span>{{.Status.ZoneName}}</span></div>
+<table class="dns-table" role="table"><colgroup><col class="dns-type"><col class="dns-name"><col><col class="dns-proxy"><col class="dns-ttl"></colgroup><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Tipo</th><th scope="col" role="columnheader">Nombre</th><th scope="col" role="columnheader">Contenido</th><th scope="col" role="columnheader">Proxy</th><th scope="col" role="columnheader">TTL</th></tr></thead><tbody role="rowgroup">
+{{range .Live.Records}}<tr role="row"><td role="cell" data-label="Tipo">{{.Type}}</td><td role="cell" data-label="Nombre"><code>{{.Name}}</code></td><td role="cell" data-label="Contenido"><span class="service">{{if and (eq .Type "TXT") (gt (len .Content) 120)}}<details class="dns-value"><summary>Ver valor TXT</summary><code>{{.Content}}</code></details>{{else}}<code>{{.Content}}</code>{{end}}<button type="button" class="icon-btn copy" data-copy="{{.Content}}" aria-label="Copiar valor"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg></button></span></td><td role="cell" data-label="Proxy">{{if .Proxied}}Activo{{else}}Solo DNS{{end}}</td><td role="cell" data-label="TTL">{{if eq .TTL 1}}Auto{{else}}{{.TTL}} s{{end}}</td></tr>
+{{else}}<tr role="row"><td role="cell" class="empty" colspan="5">No hay registros DNS disponibles.</td></tr>{{end}}
+</tbody></table></section>
+{{end}}
+
+{{define "access"}}
+<section data-panel="access" class="panel" hidden aria-labelledby="access-title">
+<div class="section-head"><h2 id="access-title">Políticas Access</h2></div>
+<table class="access-table" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Nombre</th><th scope="col" role="columnheader">Decisión</th><th scope="col" role="columnheader">Sesión</th><th scope="col" role="columnheader">Apps</th><th scope="col" role="columnheader">Reglas de inclusión</th></tr></thead><tbody role="rowgroup">
+{{range .Live.Policies}}<tr role="row"><td role="cell" data-label="Nombre">{{.Name}}</td><td role="cell" data-label="Decisión">{{.Decision}}</td><td role="cell" data-label="Sesión">{{.SessionDuration}}</td><td role="cell" data-label="Apps">{{.AppCount}}</td><td role="cell" data-label="Reglas">{{.Summary}}</td></tr>
+{{else}}<tr role="row"><td role="cell" class="empty" colspan="5">No hay políticas disponibles.</td></tr>{{end}}
+</tbody></table></section>
+{{end}}
+
+{{define "logs"}}<ol class="logs">{{range .Logs}}<li><time>{{logtime .time}}</time><span class="level level-{{.level}}">{{.level}}</span><span>{{.msg}}{{with .hostname}} · <code>{{.}}</code>{{end}}{{with .section}} · <code>{{.}}</code>{{end}}{{with .error}} · {{.message}}{{end}}</span></li>{{else}}<li>No hay registros.</li>{{end}}</ol>{{end}}

@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-12-01T10:00:00.000Z",
+  "containers": [{
+    "Id": "container-id",
+    "Names": ["/app"],
+    "Image": "test/app",
+    "State": "running",
+    "Status": "Up",
+    "NetworkSettings": {"Networks": {"default": {"IPAddress": "172.20.0.2"}}},
+    "Ports": [{"IP": "0.0.0.0", "PrivatePort": 80, "PublicPort": 8081, "Type": "tcp"}],
+    "Labels": {"flareducto.enable": "true"},
+    "Mounts": [{"Source": "/test", "Destination": "/data"}],
+    "created": "2026-12-01T09:00:00.000Z"
+  }],
+  "tunnels": {
+    "app.example.com": {"hostname": "app.example.com", "service": "http://app:8081", "lastSync": "2026-12-01T10:00:00.000Z", "tunnelId": "tunnel-id", "configStatus": "updated", "dnsStatus": "exists", "accessAppId": "app-id"},
+    "old.example.com": {"hostname": "old.example.com", "service": "http://old:80", "lastSync": "2026-12-01T09:00:00.000Z", "tunnelId": "tunnel-id", "configStatus": "updated", "staleSince": "2026-12-01T10:00:00.000Z"}
+  },
+  "domains": {
+    "app.example.com": {"hostname": "app.example.com", "target": "tunnel-id.cfargotunnel.com", "lastSync": "2026-12-01T10:00:00.000Z", "status": "exists"}
+  }
+}
